@@ -7,25 +7,45 @@ import java.util.List;
 public class Main {
     public static void main(String[] args) {
 
+        if (args.length == 0 || containsHelpFlag(args)) {
+            showHelp();
+            return;
+        }
 
 
-        ElpriserAPI elpriserAPI = new ElpriserAPI();
+        String zone = null;
+        for (int i = 0; i < args.length; i++) {
+            switch (args[i]) {
+                case "--zone":
+                    if (i + 1 < args.length) {
+                        zone = args[i + 1];
+                    } else {
+                        System.out.println("Error: --zone requires a value");
+                        return;
+                    }
+                    break;
 
-        List<ElpriserAPI.Elpris> elPrisLista = elpriserAPI.getPriser(args[0], prisKlassmapper(args[1]));
-        System.out.println(elPrisLista);
+            }
+        }
+
+        System.out.println("Vald zone: " + zone);
     }
 
-    public static ElpriserAPI.Prisklass prisKlassmapper(String prisklass){
-        if (prisklass.equals("SE1")){
-            return ElpriserAPI.Prisklass.SE1;
+    private static boolean containsHelpFlag(String[] args) {
+        for (String arg : args) {
+            if (arg.equals("--help")) {
+                return true;
+            }
         }
-        else if (prisklass.equals("SE2")) {
-            return ElpriserAPI.Prisklass.SE2;
-        }
-        else if (prisklass.equals("SE3")){
-            return ElpriserAPI.Prisklass.SE3;
-        }
-        else return ElpriserAPI.Prisklass.SE4;
+        return false;
+    }
+
+    private static void showHelp() {
+        System.out.println("--zone SE1|SE2|SE3|SE4 (required)");
+        System.out.println("--date YYYY-MM-DD (optional, defaults to current date)");
+        System.out.println("--sorted (optional, to display prices in descending order)");
+        System.out.println("--charging 2h|4h|8h (optional, to find optimal charging windows)");
+        System.out.println("--help (optional, to display usage information)");
     }
 }
 
